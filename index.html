@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Caesar Shift</title>
+
+  <style>
+
+    *{
+      box-sizing:border-box;
+      margin:0;
+      padding:0;
+      font-family:Arial, sans-serif;
+    }
+
+    body{
+      background:#1e1e2f;
+      color:white;
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      padding:30px;
+      position:relative;
+      overflow-x:hidden;
+    }
+
+    /* =========================
+       CAESAR WHEEL
+    ========================== */
+
+    .wheel-container{
+      position:absolute;
+      top:20px;
+      right:20px;
+    }
+
+    .wheel{
+      position:relative;
+      width:180px;
+      height:180px;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+    }
+
+    /* Buitenste ring */
+    .outer-ring{
+      position:absolute;
+      width:180px;
+      height:180px;
+      border-radius:50%;
+      border:8px solid #6ec1ff;
+      background:#2d2d44;
+      box-shadow:0 0 20px rgba(0,0,0,0.4);
+      overflow:hidden;
+    }
+
+    /* Binnenste ring */
+    .inner-ring{
+      position:absolute;
+      width:130px;
+      height:130px;
+      border-radius:50%;
+      border:6px solid #ff6b6b;
+      background:#1e1e2f;
+
+      transition:transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow:hidden;
+    }
+
+    /* Midden */
+    .wheel-center{
+      position:absolute;
+      width:60px;
+      height:60px;
+      border-radius:50%;
+      background:#2d2d44;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      color:#6ec1ff;
+      font-weight:bold;
+      font-size:14px;
+      box-shadow:0 0 15px rgba(0,0,0,0.4);
+      z-index:10;
+    }
+
+    /* Letters */
+
+    .letter{
+      position:absolute;
+      left:50%;
+      top:50%;
+      transform-origin:0 0;
+      font-weight:bold;
+      user-select:none;
+    }
+
+    .outer-letter{
+      color:white;
+      font-size:14px;
+    }
+
+    .inner-letter{
+      color:#ff6b6b;
+      font-size:12px;
+    }
+
+    /* =========================
+       SHIFT BOX
+    ========================== */
+
+    .shift-box{
+      background:#2d2d44;
+      padding:20px;
+      border-radius:20px;
+      margin-bottom:30px;
+      box-shadow:0 0 15px rgba(0,0,0,0.3);
+      text-align:center;
+      width:250px;
+      margin-top:220px;
+    }
+
+    .shift-box h2{
+      margin-bottom:15px;
+      color:#6ec1ff;
+    }
+
+    .shift-box input{
+      width:100%;
+      padding:12px;
+      font-size:18px;
+      border:none;
+      border-radius:12px;
+      text-align:center;
+      outline:none;
+    }
+
+    /* =========================
+       CONTENT
+    ========================== */
+
+    .container{
+      display:flex;
+      gap:30px;
+      width:100%;
+      max-width:1200px;
+    }
+
+    .box{
+      flex:1;
+      background:#2d2d44;
+      border-radius:20px;
+      padding:20px;
+      box-shadow:0 0 15px rgba(0,0,0,0.3);
+    }
+
+    h2{
+      text-align:center;
+      margin-bottom:20px;
+      color:#6ec1ff;
+    }
+
+    textarea{
+      width:100%;
+      height:180px;
+      border:none;
+      border-radius:12px;
+      padding:15px;
+      font-size:16px;
+      resize:none;
+      outline:none;
+      margin-bottom:15px;
+    }
+
+    .output{
+      width:100%;
+      min-height:180px;
+      background:white;
+      color:black;
+      border-radius:12px;
+      padding:15px;
+      font-size:16px;
+      word-wrap:break-word;
+    }
+
+    /* =========================
+       MOBILE
+    ========================== */
+
+    @media(max-width:900px){
+
+      .wheel-container{
+        position:relative;
+        top:0;
+        right:0;
+        margin-bottom:20px;
+      }
+
+      .shift-box{
+        margin-top:0;
+      }
+
+      .container{
+        flex-direction:column;
+      }
+
+      .wheel{
+        width:150px;
+        height:150px;
+      }
+
+      .outer-ring{
+        width:150px;
+        height:150px;
+      }
+
+      .inner-ring{
+        width:105px;
+        height:105px;
+      }
+
+      .outer-letter{
+        font-size:11px;
+      }
+
+      .inner-letter{
+        font-size:9px;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- =========================
+       CAESAR WHEEL
+  ========================== -->
+
+  <div class="wheel-container">
+
+    <div class="wheel">
+
+      <!-- Buitenste ring -->
+      <div class="outer-ring" id="outerRing"></div>
+
+      <!-- Binnenste ring -->
+      <div class="inner-ring" id="innerRing"></div>
+
+      <!-- Midden -->
+      <div class="wheel-center">
+        CAESAR
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- =========================
+       SHIFT INPUT
+  ========================== -->
+
+  <div class="shift-box">
+
+    <h2>Aantal Shifts</h2>
+
+    <input 
+      type="number" 
+      id="shiftInput" 
+      min="1" 
+      max="26" 
+      value="3"
+    />
+
+  </div>
+
+  <!-- =========================
+       CONTENT
+  ========================== -->
+
+  <div class="container">
+
+    <!-- Encrypt -->
+    <div class="box">
+
+      <h2>Vertalen</h2>
+
+      <textarea 
+        id="encryptInput" 
+        placeholder="Vul hier je tekst in..."
+      ></textarea>
+
+      <div class="output" id="encryptOutput"></div>
+
+    </div>
+
+    <!-- Decrypt -->
+    <div class="box">
+
+      <h2>Ontcijferen</h2>
+
+      <textarea 
+        id="decryptInput" 
+        placeholder="Vul hier de code in..."
+      ></textarea>
+
+      <div class="output" id="decryptOutput"></div>
+
+    </div>
+
+  </div>
+
+  <script>
+
+    /* =========================
+       ALFABET
+    ========================== */
+
+    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+    const outerRing = document.getElementById("outerRing");
+    const innerRing = document.getElementById("innerRing");
+
+    function createLetters(container, radius, className){
+
+      container.innerHTML = "";
+
+      for(let i = 0; i < 26; i++){
+
+        const letter = document.createElement("div");
+
+        letter.classList.add("letter", className);
+
+        const angle = (360 / 26) * i;
+
+        const x = Math.cos((angle - 90) * Math.PI / 180) * radius;
+        const y = Math.sin((angle - 90) * Math.PI / 180) * radius;
+
+        letter.style.transform = `
+          translate(${x}px, ${y}px)
+        `;
+
+        letter.textContent = alphabet[i];
+
+        container.appendChild(letter);
+      }
+    }
+
+    /* Kleinere radius zodat letters binnen blijven */
+
+    createLetters(outerRing, 72, "outer-letter");
+    createLetters(innerRing, 48, "inner-letter");
+
+    /* =========================
+       CAESAR SHIFT
+    ========================== */
+
+    function caesarShift(str, shift) {
+
+      return str.split('').map(char => {
+
+        let code = char.charCodeAt(0);
+
+        // Hoofdletters
+        if (code >= 65 && code <= 90) {
+
+          return String.fromCharCode(
+            ((code - 65 + shift + 26) % 26) + 65
+          );
+        }
+
+        // Kleine letters
+        if (code >= 97 && code <= 122) {
+
+          return String.fromCharCode(
+            ((code - 97 + shift + 26) % 26) + 97
+          );
+        }
+
+        return char;
+
+      }).join('');
+    }
+
+    /* =========================
+       ELEMENTEN
+    ========================== */
+
+    const encryptInput = document.getElementById("encryptInput");
+    const encryptOutput = document.getElementById("encryptOutput");
+
+    const decryptInput = document.getElementById("decryptInput");
+    const decryptOutput = document.getElementById("decryptOutput");
+
+    const shiftInput = document.getElementById("shiftInput");
+
+    /* =========================
+       UPDATE
+    ========================== */
+
+    function updateEncryption() {
+
+      let shift = parseInt(shiftInput.value) || 0;
+
+      // Grenzen
+      if (shift < 1) shift = 1;
+      if (shift > 26) shift = 26;
+
+      // Encrypt
+      encryptOutput.textContent = caesarShift(
+        encryptInput.value,
+        shift
+      );
+
+      // Decrypt
+      decryptOutput.textContent = caesarShift(
+        decryptInput.value,
+        -shift
+      );
+
+      // Smooth draaien
+      innerRing.style.transform = `
+        rotate(${shift * 13.846}deg)
+      `;
+    }
+
+    /* =========================
+       EVENTS
+    ========================== */
+
+    encryptInput.addEventListener("input", updateEncryption);
+    decryptInput.addEventListener("input", updateEncryption);
+    shiftInput.addEventListener("input", updateEncryption);
+
+    // Start
+    updateEncryption();
+
+  </script>
+
+</body>
+</html>
